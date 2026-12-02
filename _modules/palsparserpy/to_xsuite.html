@@ -1099,14 +1099,9 @@
 
 <span class="sd">    A definition whose ``value`` is a structure rather than a single value has no</span>
 <span class="sd">    Xsuite equivalent and raises an error; one with no ``value`` at all takes</span>
-<span class="sd">    PALS' default of zero. An Xsuite variable is a value and nothing else, so the</span>
-<span class="sd">    error bars a PALS definition may carry are reported.</span>
+<span class="sd">    PALS' default of zero.</span>
 <span class="sd">    """</span>
     <span class="n">name</span> <span class="o">=</span> <span class="n">props</span><span class="o">.</span><span class="n">node_key</span><span class="p">()</span>
-    <span class="k">for</span> <span class="n">err</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"absolute_error"</span><span class="p">,</span> <span class="s2">"relative_error"</span><span class="p">):</span>
-        <span class="k">if</span> <span class="n">err</span> <span class="ow">in</span> <span class="n">props</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2">: an Xsuite variable carries no error bar, so </span><span class="si">{</span><span class="n">err</span><span class="si">}</span><span class="s2"> is "</span>
-                  <span class="s2">"not translated"</span><span class="p">)</span>
     <span class="k">if</span> <span class="s2">"value"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">props</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"0"</span>
     <span class="n">value</span> <span class="o">=</span> <span class="n">props</span><span class="p">[</span><span class="s2">"value"</span><span class="p">]</span>

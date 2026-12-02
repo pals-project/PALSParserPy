@@ -512,8 +512,7 @@ and their Bmad, MAD-X and Xsuite equivalents.
   other section of the Bmad file. Bmad, unlike PALS, resolves a name against what the file
   has defined *above* the point of use.
 - Note (MAD-X): the same in every respect, MAD-X also resolving a name against what
-  is defined above the point of use. A MAD-X variable is a value and nothing else, so
-  `absolute_error` and `relative_error` are reported.
+  is defined above the point of use.
 - Note (MAD-X): an expression is carried across as it stands — MAD-X's arithmetic and
   ordinary functions are PALS' as well — but two things in one are reported rather
   than rewritten, expression translation being an open item for all the translators:
