@@ -639,14 +639,9 @@ def _madx_constant(props: YAMLNode, pals_kind: str) -> str:
 
     A definition whose ``value`` is a structure rather than a single value has no
     MAD-X equivalent and raises an error; one with no ``value`` at all takes PALS'
-    default of zero. A MAD-X variable is a value and nothing else, so the error
-    bars a PALS definition may carry are reported.
+    default of zero.
     """
     name = props.node_key()
-    for err in ("absolute_error", "relative_error"):
-        if err in props:
-            print(f"{name}: a MAD-X variable carries no error bar, so {err} is "
-                  "not translated")
     if "value" not in props:
         return f"{name} = 0"
     value = props["value"]

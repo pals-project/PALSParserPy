@@ -836,14 +836,9 @@ def _xsuite_constant(props: YAMLNode, pals_kind: str) -> Tuple[str, str]:
 
     A definition whose ``value`` is a structure rather than a single value has no
     Xsuite equivalent and raises an error; one with no ``value`` at all takes
-    PALS' default of zero. An Xsuite variable is a value and nothing else, so the
-    error bars a PALS definition may carry are reported.
+    PALS' default of zero.
     """
     name = props.node_key()
-    for err in ("absolute_error", "relative_error"):
-        if err in props:
-            print(f"{name}: an Xsuite variable carries no error bar, so {err} is "
-                  "not translated")
     if "value" not in props:
         return name, "0"
     value = props["value"]
