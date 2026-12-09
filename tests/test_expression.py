@@ -10,8 +10,8 @@ from palsparserpy import (PALSParseError, PROBLEM_ERROR, PROBLEM_INPUT,
                           evaluate_pals_expression, parse_and_expand_pals)
 
 # A lattice exercising the expression evaluator: user variables, an immediate
-# expression, an expr()-delayed expression, a particle-function constant, and a
-# random_gauss() value that must stay unevaluated.
+# expression, an expr()-delayed expression, a particle-function constant, and an
+# immediate random_gauss() expression, which draws a fresh number at expansion.
 EXPR_LATTICE = """
 PALS:
   facility:
@@ -39,8 +39,9 @@ PALS:
 """
 
 # A lattice with two controllers: `ps27` has inter-referencing variables and
-# controls that use a lattice constant and a deferred random_gauss(); `chrom_a`
-# references `ps27`'s variable via the `controller>variable` syntax.
+# controls that use a lattice constant; `chrom_a` has variables of its own. A
+# controller's variables may be used only in its own expressions, and a control
+# expression is always deferred, so it may not call random() or random_gauss().
 CONTROLLER_LATTICE = """
 PALS:
   facility:
@@ -59,7 +60,7 @@ PALS:
           - parameter: Qb>MagneticMultipoleP.Kn1L
             expression: cur1 * my_const
           - parameter: Qc>MagneticMultipoleP.Kn0
-            expression: 0.01 + random_gauss()
+            expression: 0.01 + cur1^2
     - chrom_a:
         kind: Controller
         control_type: RELATIVE
@@ -215,12 +216,16 @@ class TestStandaloneEvaluation:
         "thingB",                     # unknown identifier
         'mass_of("nonsense")',        # unknown species
         "mass_of(electron)",          # unquoted species
-        "0.01 + random_gauss()",      # deferred
         "1 +",                        # parse error
     ])
     def test_non_evaluable_inputs_raise(self, expr):
         with pytest.raises(ValueError):
             evaluate_pals_expression(expr)
+
+    def test_random_functions_draw_a_number(self):
+        # Standalone evaluation is immediate, so random functions are evaluated.
+        assert 0.0 <= evaluate_pals_expression("random()") < 1.0
+        assert math.isfinite(evaluate_pals_expression("0.01 + random_gauss()"))
 
 
 class TestWholeLatticeEvaluation:
@@ -236,8 +241,10 @@ class TestWholeLatticeEvaluation:
         assert cleo["length"].as_float() == pytest.approx(0.1 * math.log(0.34))
         # expr()-delayed expression is evaluated to a number in the expanded tree.
         assert mmp["Kn1"].as_float() == pytest.approx(3.74 * a_var)
-        # random_gauss() is deferred: the text is left untouched.
-        assert mmp["Kn2"].value == "0.01 + 0.003*random_gauss()"
+        # An immediate random_gauss() expression is drawn at expansion: the
+        # expanded tree holds a number, which differs from one expansion to the
+        # next. Only a loose bound can be checked.
+        assert abs(mmp["Kn2"].as_float() - 0.01) < 0.003 * 10
 
         # m_e is not part of the lattice and nothing in it refers to m_e, so it is
         # left over -- evaluated all the same.
@@ -300,10 +307,9 @@ class TestWholeLatticeEvaluation:
         c1 = ps27["controls"][1]
         assert c1["expression"].value == "cur1 * my_const"
         assert c1["value"].as_float() == pytest.approx(cur1 * 2.0)
-        # random_gauss() stays deferred, so the entry gets no value.
         c2 = ps27["controls"][2]
-        assert c2["expression"].value == "0.01 + random_gauss()"
-        assert "value" not in c2
+        assert c2["expression"].value == "0.01 + cur1^2"
+        assert c2["value"].as_float() == pytest.approx(0.01 + cur1 ** 2)
         # The parameter target spec is a name, left untouched.
         assert c0["parameter"].value == "Qa.*>MagneticMultipoleP.Ks2L"
 
