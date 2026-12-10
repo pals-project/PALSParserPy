@@ -49,8 +49,8 @@ print('mass_of("electron") =', pp.evaluate_pals_expression('mass_of("electron")'
 # A leading expr(...) wrapper is accepted:
 print("expr(2 * pi)         =", pp.evaluate_pals_expression("expr(2 * pi)"))
 
-# Non-evaluable strings raise ValueError -- e.g. an unquoted species name, or a
-# deferred random_gauss(). Guard with try/except if the input is untrusted:
+# Non-evaluable strings raise ValueError -- e.g. an unquoted species name, or an
+# unknown identifier. Guard with try/except if the input is untrusted:
 try:
     pp.evaluate_pals_expression("mass_of(electron)")   # unquoted -> error
 except ValueError as err:

@@ -1,6 +1,6 @@
 {
-  "version": "0.0.4",
-  "commit": "f1f69dff8a4561a781305ebc72d75cad6805a2c9",
+  "version": "0.0.5",
+  "commit": "03968039d4e6a16d7eaa882ba0063488b2060a51",
   "dependencies": {
     "rapidyaml": {
       "url": "https://github.com/biojppm/rapidyaml.git",

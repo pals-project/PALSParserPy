@@ -139,12 +139,12 @@ def parse_and_expand_pals(filename, root_lattice: str = "", *,
       both trees.
 
     Every mathematical expression is evaluated to a number across the expanded
-    views and ``adjunct`` (see :func:`evaluate_pals_expression`;
-    ``random()``/``random_gauss()`` are left as text). ``Controller`` elements are
-    evaluated against their own scoped variable tables. Each control
-    ``expression`` keeps its text as written, with the number it evaluates to
-    beside it as ``value``; a deferred expression, or one that cannot be
-    evaluated, gets no ``value``. Controllers are facility-level, so they are
+    views and ``adjunct`` (see :func:`evaluate_pals_expression`); an immediate
+    ``random()``/``random_gauss()`` draws afresh on each expansion.
+    ``Controller`` elements are evaluated against their own scoped variable
+    tables. Each control ``expression`` keeps its text as written, with the
+    number it evaluates to beside it as ``value``; one that cannot be evaluated
+    gets no ``value``. Controllers are facility-level, so they are
     found in ``adjunct``.
 
     Each view is backed by its own tree; all five are freed independently when
@@ -198,8 +198,8 @@ def evaluate_pals_expression(expr: str) -> float:
     are **not** in scope -- use :func:`parse_and_expand_pals` for whole-lattice
     evaluation, whose expanded trees already have every expression resolved to a
     number. Raises ``ValueError`` if ``expr`` is not evaluable: a parse error, an
-    unknown identifier or species, a ``random()``/``random_gauss()`` expression
-    (which is intentionally deferred), or a non-finite result.
+    unknown identifier or species, or a non-finite result. The string is
+    evaluated immediately, so ``random()``/``random_gauss()`` draw a number.
 
     Example:
         >>> evaluate_pals_expression("3.75e7 / c_light^2")     # 4.172...e-10
@@ -484,8 +484,8 @@ def parameter_value(lat: Lattices, match_string: str) -> Union[float, str, None]
 
     Because both searched views are post-expansion, values come back already
     evaluated: a numeric value as a ``float``, and a non-numeric one (e.g. a
-    species name like ``"#3He"``, or an expression expansion left unevaluated
-    such as one using ``random()``) verbatim as a ``str``.
+    species name like ``"#3He"``, or an expression expansion could not
+    evaluate) verbatim as a ``str``.
 
     The value is resolved as follows:
 
