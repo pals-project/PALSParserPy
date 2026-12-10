@@ -1156,12 +1156,12 @@ that expansion substituted into the lattice is <em>copied</em>, so it appears in
 both trees.</p></li>
 </ul>
 <p>Every mathematical expression is evaluated to a number across the expanded
-views and <code class="docutils literal notranslate"><span class="pre">adjunct</span></code> (see <a class="reference internal" href="#palsparserpy.evaluate_pals_expression" title="palsparserpy.evaluate_pals_expression"><code class="xref py py-func docutils literal notranslate"><span class="pre">evaluate_pals_expression()</span></code></a>;
-<code class="docutils literal notranslate"><span class="pre">random()</span></code>/<code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code> are left as text). <code class="docutils literal notranslate"><span class="pre">Controller</span></code> elements are
-evaluated against their own scoped variable tables. Each control
-<code class="docutils literal notranslate"><span class="pre">expression</span></code> keeps its text as written, with the number it evaluates to
-beside it as <code class="docutils literal notranslate"><span class="pre">value</span></code>; a deferred expression, or one that cannot be
-evaluated, gets no <code class="docutils literal notranslate"><span class="pre">value</span></code>. Controllers are facility-level, so they are
+views and <code class="docutils literal notranslate"><span class="pre">adjunct</span></code> (see <a class="reference internal" href="#palsparserpy.evaluate_pals_expression" title="palsparserpy.evaluate_pals_expression"><code class="xref py py-func docutils literal notranslate"><span class="pre">evaluate_pals_expression()</span></code></a>); an immediate
+<code class="docutils literal notranslate"><span class="pre">random()</span></code>/<code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code> draws afresh on each expansion.
+<code class="docutils literal notranslate"><span class="pre">Controller</span></code> elements are evaluated against their own scoped variable
+tables. Each control <code class="docutils literal notranslate"><span class="pre">expression</span></code> keeps its text as written, with the
+number it evaluates to beside it as <code class="docutils literal notranslate"><span class="pre">value</span></code>; one that cannot be evaluated
+gets no <code class="docutils literal notranslate"><span class="pre">value</span></code>. Controllers are facility-level, so they are
 found in <code class="docutils literal notranslate"><span class="pre">adjunct</span></code>.</p>
 <p>Each view is backed by its own tree; all five are freed independently when
 their nodes are garbage collected.</p>
@@ -1183,8 +1183,8 @@ e.g. <code class="docutils literal notranslate"><span class="pre">mass_of(&quot;
 are <strong>not</strong> in scope – use <a class="reference internal" href="#palsparserpy.parse_and_expand_pals" title="palsparserpy.parse_and_expand_pals"><code class="xref py py-func docutils literal notranslate"><span class="pre">parse_and_expand_pals()</span></code></a> for whole-lattice
 evaluation, whose expanded trees already have every expression resolved to a
 number. Raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> if <code class="docutils literal notranslate"><span class="pre">expr</span></code> is not evaluable: a parse error, an
-unknown identifier or species, a <code class="docutils literal notranslate"><span class="pre">random()</span></code>/<code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code> expression
-(which is intentionally deferred), or a non-finite result.</p>
+unknown identifier or species, or a non-finite result. The string is
+evaluated immediately, so <code class="docutils literal notranslate"><span class="pre">random()</span></code>/<code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code> draw a number.</p>
 <p class="rubric">Example</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">evaluate_pals_expression</span><span class="p">(</span><span class="s2">"3.75e7 / c_light^2"</span><span class="p">)</span>     <span class="c1"># 4.172...e-10</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">evaluate_pals_expression</span><span class="p">(</span><span class="s1">'mass_of("electron")'</span><span class="p">)</span>    <span class="c1"># 510998.95069...</span>
@@ -1405,8 +1405,8 @@ parameter is a legitimate thing to ask for, and only <code class="docutils liter
 carries one.</p>
 <p>Because both searched views are post-expansion, values come back already
 evaluated: a numeric value as a <code class="docutils literal notranslate"><span class="pre">float</span></code>, and a non-numeric one (e.g. a
-species name like <code class="docutils literal notranslate"><span class="pre">&quot;#3He&quot;</span></code>, or an expression expansion left unevaluated
-such as one using <code class="docutils literal notranslate"><span class="pre">random()</span></code>) verbatim as a <code class="docutils literal notranslate"><span class="pre">str</span></code>.</p>
+species name like <code class="docutils literal notranslate"><span class="pre">&quot;#3He&quot;</span></code>, or an expression expansion could not
+evaluate) verbatim as a <code class="docutils literal notranslate"><span class="pre">str</span></code>.</p>
 <p>The value is resolved as follows:</p>
 <blockquote>
 <div><ul class="simple">

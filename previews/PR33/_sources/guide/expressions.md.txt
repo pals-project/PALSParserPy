@@ -34,13 +34,18 @@ Two kinds of expression are evaluated to a number in the expanded tree:
   `Kn1: expr(3.74 * a_var)`. In the fully expanded tree the distinction no
   longer matters: both become numbers.
 
-One case is deliberately **not** evaluated. An expression that calls `random()`
-or `random_gauss()` is left as text, so that expanding the same lattice twice
-gives byte-identical output:
+The random number functions `random()` and `random_gauss()` may be used only in
+immediate expressions. Each expansion draws afresh, so expanding the same
+lattice twice gives different numbers; the seed used is recorded under
+`random_seeds` in `adjunct`:
 
 ```yaml
-Kn2: 0.01 + 0.003*random_gauss()   # kept verbatim in `expanded`
+Kn2: 0.01 + 0.003*random_gauss()   # a new number in `expanded` each expansion
 ```
+
+Calling a random number function in a deferred expression is an error, reported
+in the problem list. Deferred expressions are `expr(...)` values, deferred `set`
+values, and every controller `expression`, however it is written.
 
 ## Grammar
 
@@ -177,8 +182,10 @@ expansion the controller variables are evaluated against that scoped table and
 replaced by their values. Each control `expression` is evaluated too, but keeps
 its text, since it says what the controller does when its variables change. The
 number it evaluates to goes beside it, as `value`. Controller variables may
-reference one another and, via the `controller>variable` syntax, variables of
-another controller:
+reference one another, but a controller variable may not be used in an
+expression outside its own controller: `ps27>cur1` in another controller's
+`expression` is an error. Another controller may still *control* it, with
+`parameter: ps27>cur1`.
 
 ```yaml
 - ps27:
@@ -207,8 +214,9 @@ comes out of expansion, in `adjunct`, as
         value: 0.001724847939538586              # what it evaluates to
 ```
 
-A control expression that is deferred (one calling `random()` or
-`random_gauss()`) or that cannot be evaluated gets no `value`.
+A control expression that cannot be evaluated gets no `value`. A control
+expression is always deferred, so it may not call `random()` or
+`random_gauss()`.
 
 The `parameter` target specification and `control_type` are names, not
 expressions, and are left untouched.
@@ -229,7 +237,8 @@ This evaluates a *standalone* string, so user-defined constants and variables
 are **not** in scope — use `parse_and_expand_pals` for whole-lattice
 evaluation, whose expanded trees already have every expression resolved. It
 raises `ValueError` when the string is not evaluable: a parse error, an unknown
-identifier or species, an unquoted species name, a `random()`/`random_gauss()`
-expression (intentionally deferred), or a non-finite result.
+identifier or species, an unquoted species name, or a non-finite result.
+A standalone string is evaluated immediately, so `random()` and
+`random_gauss()` draw a number.
 
 A runnable version of these examples is in `examples/evaluate_expressions.py`.
