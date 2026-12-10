@@ -406,8 +406,7 @@ carries one.
 
 Because both searched views are post-expansion, values come back already
 evaluated — a numeric value as a `float`, and a non-numeric one (a species name,
-or an expression expansion left unevaluated such as one using `random()`)
-verbatim as a `str`:
+or an expression expansion could not evaluate) verbatim as a `str`:
 
 - **Element parameter, set** — its value: a `float`, or a `str` when
   non-numeric.
