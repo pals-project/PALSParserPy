@@ -286,12 +286,16 @@ names, booleans — are not expressions and are left untouched.</p>
 <code class="docutils literal notranslate"><span class="pre">Kn1:</span> <span class="pre">expr(3.74</span> <span class="pre">*</span> <span class="pre">a_var)</span></code>. In the fully expanded tree the distinction no
 longer matters: both become numbers.</p></li>
 </ul>
-<p>One case is deliberately <strong>not</strong> evaluated. An expression that calls <code class="docutils literal notranslate"><span class="pre">random()</span></code>
-or <code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code> is left as text, so that expanding the same lattice twice
-gives byte-identical output:</p>
-<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">Kn2</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.01 + 0.003*random_gauss()</span><span class="w">   </span><span class="c1"># kept verbatim in `expanded`</span>
+<p>The random number functions <code class="docutils literal notranslate"><span class="pre">random()</span></code> and <code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code> may be used only in
+immediate expressions. Each expansion draws afresh, so expanding the same
+lattice twice gives different numbers; the seed used is recorded under
+<code class="docutils literal notranslate"><span class="pre">random_seeds</span></code> in <code class="docutils literal notranslate"><span class="pre">adjunct</span></code>:</p>
+<div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="nt">Kn2</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.01 + 0.003*random_gauss()</span><span class="w">   </span><span class="c1"># a new number in `expanded` each expansion</span>
 </pre></div>
 </div>
+<p>Calling a random number function in a deferred expression is an error, reported
+in the problem list. Deferred expressions are <code class="docutils literal notranslate"><span class="pre">expr(...)</span></code> values, deferred <code class="docutils literal notranslate"><span class="pre">set</span></code>
+values, and every controller <code class="docutils literal notranslate"><span class="pre">expression</span></code>, however it is written.</p>
 </section>
 <section id="grammar">
 <h2>Grammar<a class="headerlink" href="#grammar" title="Link to this heading">¶</a></h2>
@@ -449,8 +453,10 @@ expansion the controller variables are evaluated against that scoped table and
 replaced by their values. Each control <code class="docutils literal notranslate"><span class="pre">expression</span></code> is evaluated too, but keeps
 its text, since it says what the controller does when its variables change. The
 number it evaluates to goes beside it, as <code class="docutils literal notranslate"><span class="pre">value</span></code>. Controller variables may
-reference one another and, via the <code class="docutils literal notranslate"><span class="pre">controller&gt;variable</span></code> syntax, variables of
-another controller:</p>
+reference one another, but a controller variable may not be used in an
+expression outside its own controller: <code class="docutils literal notranslate"><span class="pre">ps27&gt;cur1</span></code> in another controller’s
+<code class="docutils literal notranslate"><span class="pre">expression</span></code> is an error. Another controller may still <em>control</em> it, with
+<code class="docutils literal notranslate"><span class="pre">parameter:</span> <span class="pre">ps27&gt;cur1</span></code>.</p>
 <div class="highlight-yaml notranslate"><div class="highlight"><pre><span></span><span class="p p-Indicator">-</span><span class="w"> </span><span class="nt">ps27</span><span class="p">:</span>
 <span class="w">    </span><span class="nt">kind</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">Controller</span>
 <span class="w">    </span><span class="nt">control_type</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">ABSOLUTE</span>
@@ -475,8 +481,9 @@ another controller:</p>
 <span class="w">        </span><span class="nt">value</span><span class="p">:</span><span class="w"> </span><span class="l l-Scalar l-Scalar-Plain">0.001724847939538586</span><span class="w">              </span><span class="c1"># what it evaluates to</span>
 </pre></div>
 </div>
-<p>A control expression that is deferred (one calling <code class="docutils literal notranslate"><span class="pre">random()</span></code> or
-<code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code>) or that cannot be evaluated gets no <code class="docutils literal notranslate"><span class="pre">value</span></code>.</p>
+<p>A control expression that cannot be evaluated gets no <code class="docutils literal notranslate"><span class="pre">value</span></code>. A control
+expression is always deferred, so it may not call <code class="docutils literal notranslate"><span class="pre">random()</span></code> or
+<code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code>.</p>
 <p>The <code class="docutils literal notranslate"><span class="pre">parameter</span></code> target specification and <code class="docutils literal notranslate"><span class="pre">control_type</span></code> are names, not
 expressions, and are left untouched.</p>
 </section>
@@ -494,8 +501,9 @@ outside a lattice:</p>
 are <strong>not</strong> in scope — use <code class="docutils literal notranslate"><span class="pre">parse_and_expand_pals</span></code> for whole-lattice
 evaluation, whose expanded trees already have every expression resolved. It
 raises <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> when the string is not evaluable: a parse error, an unknown
-identifier or species, an unquoted species name, a <code class="docutils literal notranslate"><span class="pre">random()</span></code>/<code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code>
-expression (intentionally deferred), or a non-finite result.</p>
+identifier or species, an unquoted species name, or a non-finite result.
+A standalone string is evaluated immediately, so <code class="docutils literal notranslate"><span class="pre">random()</span></code> and
+<code class="docutils literal notranslate"><span class="pre">random_gauss()</span></code> draw a number.</p>
 <p>A runnable version of these examples is in <code class="docutils literal notranslate"><span class="pre">examples/evaluate_expressions.py</span></code>.</p>
 </section>
 </section>

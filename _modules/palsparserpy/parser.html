@@ -386,12 +386,12 @@
 <span class="sd">      both trees.</span>
 
 <span class="sd">    Every mathematical expression is evaluated to a number across the expanded</span>
-<span class="sd">    views and ``adjunct`` (see :func:`evaluate_pals_expression`;</span>
-<span class="sd">    ``random()``/``random_gauss()`` are left as text). ``Controller`` elements are</span>
-<span class="sd">    evaluated against their own scoped variable tables. Each control</span>
-<span class="sd">    ``expression`` keeps its text as written, with the number it evaluates to</span>
-<span class="sd">    beside it as ``value``; a deferred expression, or one that cannot be</span>
-<span class="sd">    evaluated, gets no ``value``. Controllers are facility-level, so they are</span>
+<span class="sd">    views and ``adjunct`` (see :func:`evaluate_pals_expression`); an immediate</span>
+<span class="sd">    ``random()``/``random_gauss()`` draws afresh on each expansion.</span>
+<span class="sd">    ``Controller`` elements are evaluated against their own scoped variable</span>
+<span class="sd">    tables. Each control ``expression`` keeps its text as written, with the</span>
+<span class="sd">    number it evaluates to beside it as ``value``; one that cannot be evaluated</span>
+<span class="sd">    gets no ``value``. Controllers are facility-level, so they are</span>
 <span class="sd">    found in ``adjunct``.</span>
 
 <span class="sd">    Each view is backed by its own tree; all five are freed independently when</span>
@@ -448,8 +448,8 @@
 <span class="sd">    are **not** in scope -- use :func:`parse_and_expand_pals` for whole-lattice</span>
 <span class="sd">    evaluation, whose expanded trees already have every expression resolved to a</span>
 <span class="sd">    number. Raises ``ValueError`` if ``expr`` is not evaluable: a parse error, an</span>
-<span class="sd">    unknown identifier or species, a ``random()``/``random_gauss()`` expression</span>
-<span class="sd">    (which is intentionally deferred), or a non-finite result.</span>
+<span class="sd">    unknown identifier or species, or a non-finite result. The string is</span>
+<span class="sd">    evaluated immediately, so ``random()``/``random_gauss()`` draw a number.</span>
 
 <span class="sd">    Example:</span>
 <span class="sd">        &gt;&gt;&gt; evaluate_pals_expression("3.75e7 / c_light^2")     # 4.172...e-10</span>
@@ -749,8 +749,8 @@
 
 <span class="sd">    Because both searched views are post-expansion, values come back already</span>
 <span class="sd">    evaluated: a numeric value as a ``float``, and a non-numeric one (e.g. a</span>
-<span class="sd">    species name like ``"#3He"``, or an expression expansion left unevaluated</span>
-<span class="sd">    such as one using ``random()``) verbatim as a ``str``.</span>
+<span class="sd">    species name like ``"#3He"``, or an expression expansion could not</span>
+<span class="sd">    evaluate) verbatim as a ``str``.</span>
 
 <span class="sd">    The value is resolved as follows:</span>
 
