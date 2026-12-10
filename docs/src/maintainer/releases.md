@@ -17,15 +17,14 @@ rapidyaml and PCRE2 tags selected for the conda baseline. It opens or updates
 `automation/native-release`; it never independently follows the latest release.
 APC follows the selected native release because its constants affect tests.
 rapidyaml and PCRE2 retain their reviewed pins unless explicitly changed.
-The current baseline is PALSParserCpp 0.0.4, rapidyaml 0.15.0, PCRE2 10.49,
+The current baseline is PALSParserCpp 0.0.5, rapidyaml 0.15.0, PCRE2 10.49,
 and APC 0.12.0, matching the conda recipe/review's tested versions. The conda
 recipe itself leaves rapidyaml/PCRE2 resolution to conda-forge.
 Changed source repositories or declarations stop automation for review.
 
-The wheel source currently carries the small CMake correction from
-[PALSParserCpp #122](https://github.com/pals-project/PALSParserCpp/pull/122).
-Remove `native/patches/subdirectory-fixtures.patch` when the conda-selected
-native release includes it; do not move the lock to an unreleased branch.
+A correction the conda-selected native release lacks can be carried as a
+`native/patches/*.patch` applied to the wheel source; remove it once a release
+includes it. Do not move the lock to an unreleased branch.
 
 If the public C header is byte-for-byte unchanged, the update also extends the
 wrapper's supported version range. Otherwise a maintainer must inspect the
