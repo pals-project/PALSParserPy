@@ -17,7 +17,7 @@ rapidyaml and PCRE2 tags selected for the conda baseline. It opens or updates
 `automation/native-release`; it never independently follows the latest release.
 APC follows the selected native release because its constants affect tests.
 rapidyaml and PCRE2 retain their reviewed pins unless explicitly changed.
-The current baseline is PALSParserCpp 0.0.5, rapidyaml 0.15.0, PCRE2 10.49,
+The current baseline is PALSParserCpp 0.0.6, rapidyaml 0.15.0, PCRE2 10.49,
 and APC 0.12.0, matching the conda recipe/review's tested versions. The conda
 recipe itself leaves rapidyaml/PCRE2 resolution to conda-forge.
 Changed source repositories or declarations stop automation for review.
