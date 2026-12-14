@@ -1706,10 +1706,10 @@ def _make_xsuite_ele(ele: YAMLNode,
                         print(f"{name}: BendP.ref_geometry = {bendP[bkey].value} "
                               "has no Xsuite equivalent; an Xsuite Bend is "
                               "always an arc")
-                elif bkey == "multipole_geometry":
+                elif bkey == "field_geometry":
                     if bendP[bkey].value not in ("FOLLOWS_REF_GEOMETRY",
                                                  "VERTICALLY_PURE"):
-                        print(f"{name}: BendP.multipole_geometry = "
+                        print(f"{name}: BendP.field_geometry = "
                               f"{bendP[bkey].value} has no Xsuite equivalent, "
                               "not translated")
                 else:

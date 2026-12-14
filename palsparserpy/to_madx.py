@@ -1435,10 +1435,10 @@ def _make_madx_ele(ele: YAMLNode) -> Tuple[MadxEleDef, MadxAlignment]:
                         print(f"{name}: BendP.ref_geometry = {bendP[bkey].value} "
                               "has no MAD-X equivalent; a MAD-X sbend is always "
                               "an arc")
-                elif bkey == "multipole_geometry":
+                elif bkey == "field_geometry":
                     if bendP[bkey].value not in ("FOLLOWS_REF_GEOMETRY",
                                                  "VERTICALLY_PURE"):
-                        print(f"{name}: BendP.multipole_geometry = "
+                        print(f"{name}: BendP.field_geometry = "
                               f"{bendP[bkey].value} has no MAD-X equivalent, not "
                               "translated")
                 push_attr(tmp)
